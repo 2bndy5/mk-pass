@@ -30,6 +30,10 @@ pub struct PasswordRequirements {
 
     /// Allow characters to be used more than once?
     pub allow_repeats: bool,
+
+    /// Limit letters to only hexadecimal letters (`a-f` and `A-F`) when
+    /// `allow_repeats` is false?
+    pub hex_letters: bool,
 }
 
 impl From<&PasswordRequirements> for ::mk_pass::PasswordRequirements {
@@ -40,6 +44,7 @@ impl From<&PasswordRequirements> for ::mk_pass::PasswordRequirements {
             specials: value.specials,
             first_is_letter: value.first_is_letter,
             allow_repeats: value.allow_repeats,
+            hex_letters: value.hex_letters,
         }
     }
 }
@@ -52,6 +57,7 @@ impl From<PasswordRequirements> for ::mk_pass::PasswordRequirements {
             specials: value.specials,
             first_is_letter: value.first_is_letter,
             allow_repeats: value.allow_repeats,
+            hex_letters: value.hex_letters,
         }
     }
 }
@@ -64,6 +70,7 @@ impl From<::mk_pass::PasswordRequirements> for PasswordRequirements {
             specials: value.specials,
             first_is_letter: value.first_is_letter,
             allow_repeats: value.allow_repeats,
+            hex_letters: value.hex_letters,
         }
     }
 }
@@ -83,6 +90,9 @@ impl From<::mk_pass::PasswordRequirements> for PasswordRequirements {
 ///    - 68 if only letters and special characters are used
 ///    - 78 if letters, decimal integers, and special characters are used
 ///    - 65535 if repeated characters are allowed
+///
+///    If `hexLetters` is true, then the number of available letters drops
+///    from 52 to 12, so the above maximum lengths become 12, 22, 28, and 38.
 /// 3. `specials` character count does not overrule the required number of
 ///
 ///    - letters (2; 1 uppercase and 1 lowercase)

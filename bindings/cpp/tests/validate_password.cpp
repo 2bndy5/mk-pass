@@ -41,6 +41,7 @@ int main() {
         4,     // specials
         true,  // firstIsLetter
         false, // allowRepeats
+        false, // hexLetters
     };
     // allocate a buffer on the heap. length + 1 allows for null terminator
     char* buf = new char[config.length + 1];

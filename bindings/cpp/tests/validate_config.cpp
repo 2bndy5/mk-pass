@@ -18,6 +18,7 @@ int main() {
         15,    // specials
         true,  // firstIsLetter
         false, // allowRepeats
+        false, // hexLetters
     };
     mk_pass::PasswordRequirements expected = {
         16,    // length
@@ -25,6 +26,7 @@ int main() {
         1,     // specials
         true,  // firstIsLetter
         false, // allowRepeats
+        false, // hexLetters
     };
     mk_pass::PasswordRequirements validated =
         mk_pass::validateRequirements(&config);

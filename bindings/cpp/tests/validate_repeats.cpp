@@ -31,11 +31,12 @@ uint16_t count(char* str_buf, uint16_t len) {
 
 int main() {
     mk_pass::PasswordRequirements config = {
-        20,   // length
-        0,    // decimal
-        18,   // specials
-        true, // firstIsLetter
-        true, // allowRepeats
+        20,    // length
+        0,     // decimal
+        18,    // specials
+        true,  // firstIsLetter
+        true,  // allowRepeats
+        false, // hexLetters
     };
     // allocate a buffer on the heap. length + 1 allows for null terminator
     char* buf = new char[config.length + 1];

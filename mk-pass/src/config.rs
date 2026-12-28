@@ -1,4 +1,6 @@
-use crate::helpers::{DECIMAL, LOWERCASE, SPECIAL_CHARACTERS, UPPERCASE};
+use crate::helpers::{
+    DECIMAL, HEX_LOWERCASE, HEX_UPPERCASE, LOWERCASE, SPECIAL_CHARACTERS, UPPERCASE,
+};
 
 #[cfg(feature = "clap")]
 use clap::{ArgAction, Parser};
@@ -51,6 +53,20 @@ pub struct PasswordRequirements {
         )
     )]
     pub allow_repeats: bool,
+
+    /// Limit alphabetical characters to the hexadecimal letters?
+    #[cfg_attr(
+        feature = "clap",
+        arg(
+            long,
+            help = "Limit letters to only hexadecimal letters (a-f, A-F).",
+            long_help = "Limit letters to only hexadecimal letters (a-f, A-F).\
+            \n\nThis is useful when generating passkeys such as personal access tokens.\
+            \n\nBy default, all alphabetical letters are used.",
+            action = ArgAction::SetTrue
+        )
+    )]
+    pub hex_letters: bool,
 }
 
 impl PasswordRequirements {
@@ -69,6 +85,9 @@ impl PasswordRequirements {
     ///    - 68 if only letters and special characters are used
     ///    - 78 if letters, decimal integers, and special characters are used
     ///    - [u16::MAX] if repeated characters are allowed
+    ///
+    ///    If [`Self::hex_letters`] is true, then the number of available letters
+    ///    drops from 52 to 12, so the above maximum lengths become 12, 22, 28, and 38.
     /// 3. `specials` character count does not overrule the required number of
     ///
     ///    - letters (2; 1 uppercase and 1 lowercase)
@@ -102,11 +121,12 @@ impl PasswordRequirements {
     /// assert_eq!(req.validate(), expected);
     /// ```
     pub fn validate(&self) -> Self {
+        let (upper_len, lower_len) = self.letter_set_lengths();
+        let letters_max_len = upper_len as u16 + lower_len as u16;
         let mut len = self.length.max(10);
         if !self.allow_repeats {
             len = len.min(
-                UPPERCASE.len() as u16
-                    + LOWERCASE.len() as u16
+                letters_max_len
                     + {
                         if self.specials > 0 {
                             SPECIAL_CHARACTERS.len() as u16
@@ -130,12 +150,31 @@ impl PasswordRequirements {
             0
         };
         let max_decimal = non_letter_max_len - max_special;
+        let decimal = self.decimal.min(max_decimal);
+        let specials = self.specials.min(max_special);
+        if !self.allow_repeats {
+            // the letters alone cannot be longer than the available letter set
+            len = len.min(letters_max_len + decimal + specials);
+        }
         Self {
             length: len,
-            decimal: self.decimal.min(max_decimal),
-            specials: self.specials.min(max_special),
+            decimal,
+            specials,
             first_is_letter: self.first_is_letter,
             allow_repeats: self.allow_repeats,
+            hex_letters: self.hex_letters,
+        }
+    }
+
+    /// The number of uppercase and lowercase letters available to this instance.
+    ///
+    /// - `52` (`26` uppercase, `26` lowercase) if [`Self::hex_letters`] is false
+    /// - `12` (`6` uppercase, `6` lowercase) if [`Self::hex_letters`] is true
+    fn letter_set_lengths(&self) -> (usize, usize) {
+        if self.hex_letters {
+            (HEX_UPPERCASE.len(), HEX_LOWERCASE.len())
+        } else {
+            (UPPERCASE.len(), LOWERCASE.len())
         }
     }
 }
@@ -149,6 +188,7 @@ impl Default for PasswordRequirements {
             specials: 1,
             first_is_letter: true,
             allow_repeats: false,
+            hex_letters: false,
         }
     }
 }

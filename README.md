@@ -56,6 +56,8 @@ when generating a password:
 3. Ensure the first character is a letter (if enabled).
    When enabled, the first character will be either a uppercase or
    lowercase alphabetical letter.
+4. Optionally limit letters to hexadecimal letters (`a-f` and `A-F`).
+   This is useful when generating passkeys such as personal access tokens.
 
 ### What is a "special" character?
 
