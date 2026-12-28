@@ -58,6 +58,7 @@ pub struct PasswordRequirements {
     #[cfg_attr(
         feature = "clap",
         arg(
+            short = 'H',
             long,
             help = "Limit letters to only hexadecimal letters (a-f, A-F).",
             long_help = "Limit letters to only hexadecimal letters (a-f, A-F).\
