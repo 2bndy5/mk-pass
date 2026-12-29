@@ -19,18 +19,23 @@ struct PasswordRequirements {
     bool firstIsLetter;
     /// Allow characters to be used more than once?
     bool allowRepeats;
+    /// Limit letters to only hexadecimal letters (`a-f` and `A-F`) when
+    /// `allowRepeats` is false?
+    bool hexLetters;
 
     bool operator==(const PasswordRequirements &other) const {
         return length == other.length && decimal == other.decimal
                && specials == other.specials
                && firstIsLetter == other.firstIsLetter
-               && allowRepeats == other.allowRepeats;
+               && allowRepeats == other.allowRepeats
+               && hexLetters == other.hexLetters;
     }
     bool operator!=(const PasswordRequirements &other) const {
         return length != other.length || decimal != other.decimal
                || specials != other.specials
                || firstIsLetter != other.firstIsLetter
-               || allowRepeats != other.allowRepeats;
+               || allowRepeats != other.allowRepeats
+               || hexLetters != other.hexLetters;
     }
 };
 
@@ -60,6 +65,9 @@ void runMain();
 ///    - 68 if only letters and special characters are used
 ///    - 78 if letters, decimal integers, and special characters are used
 ///    - 65535 if repeated characters are allowed
+///
+///    If `hexLetters` is true, then the number of available letters drops
+///    from 52 to 12, so the above maximum lengths become 12, 22, 28, and 38.
 /// 3. `specials` character count does not overrule the required number of
 ///
 ///    - letters (2; 1 uppercase and 1 lowercase)

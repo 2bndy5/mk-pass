@@ -8,6 +8,7 @@ class PasswordRequirements(NamedTuple):
     specials: int = 1
     first_is_letter: bool = True
     allow_repeats: bool = False
+    hex_letters: bool = False
 
     def validate(self) -> "PasswordRequirements": ...
 
@@ -24,3 +25,9 @@ LOWERCASE: list[str] = ...
 
 #: The possible uppercase (alphabetical) letters used when generating a password.
 UPPERCASE: list[str] = ...
+
+#: The possible lowercase hexadecimal letters used when generating a password.
+HEX_LOWERCASE: list[str] = ...
+
+#: The possible uppercase hexadecimal letters used when generating a password.
+HEX_UPPERCASE: list[str] = ...

@@ -40,13 +40,16 @@ pub mod mk_pass {
 
         /// Allow characters to be used more than once?
         pub allow_repeats: bool,
+
+        /// Limit alphabetical characters to the hexadecimal letters?
+        pub hex_letters: bool,
     }
 
     #[pymethods]
     impl PasswordRequirements {
         #[new]
         #[pyo3(
-        signature = (length = 16, decimal=1, specials=1, first_is_letter = true, allow_repeats = false)
+        signature = (length = 16, decimal=1, specials=1, first_is_letter = true, allow_repeats = false, hex_letters = false)
     )]
         pub fn new(
             length: Option<i32>,
@@ -54,6 +57,7 @@ pub mod mk_pass {
             specials: Option<i32>,
             first_is_letter: Option<bool>,
             allow_repeats: Option<bool>,
+            hex_letters: Option<bool>,
         ) -> Self {
             Self {
                 length: length.unwrap_or(16) as u16,
@@ -61,6 +65,7 @@ pub mod mk_pass {
                 specials: specials.unwrap_or(1) as u16,
                 first_is_letter: first_is_letter.unwrap_or(true),
                 allow_repeats: allow_repeats.unwrap_or_default(),
+                hex_letters: hex_letters.unwrap_or_default(),
             }
         }
 
@@ -82,6 +87,10 @@ pub mod mk_pass {
         ///     - 68 if only letters and special characters are used
         ///     - 78 if letters, decimal integers, and special characters are used
         ///     - 65535 if repeated characters are allowed
+        ///
+        ///     If ``hex_letters`` is true, then only 12 letters (6 uppercase and
+        ///     6 lowercase hexadecimal letters) are available, so the above
+        ///     maximum lengths become 12, 22, 28, and 38.
         /// 3. `specials` character count does not overrule the required number of
         ///     - letters (2; 1 uppercase and 1 lowercase)
         ///     - decimal integers (if `decimal` is specified as non-zero value)
@@ -99,9 +108,11 @@ pub mod mk_pass {
         ///     >>> from comp_gen_pass import PasswordRequirements
         ///     >>> req = PasswordRequirements(length=16, specials=16, decimal=16)
         ///     >>> req
-        ///     PasswordRequirements { length: 16, decimal: 16, specials: 16, first_is_letter: true }
+        ///     PasswordRequirements { length: 16, decimal: 16, specials: 16, first_is_letter: true, allow_repeats: false, hex_letters: false }
         ///     >>> req.validate()
-        ///     PasswordRequirements { length: 16, decimal: 13, specials: 1, first_is_letter: true }
+        ///     PasswordRequirements { length: 16, decimal: 13, specials: 1, first_is_letter: true, allow_repeats: false, hex_letters: false }
+        ///     >>> PasswordRequirements(length=20, decimal=0, specials=0, hex_letters=True).validate()
+        ///     PasswordRequirements { length: 12, decimal: 0, specials: 0, first_is_letter: true, allow_repeats: false, hex_letters: true }
         ///     ```
         pub fn validate(&self) -> Self {
             let config: ::mk_pass::PasswordRequirements = self.into();
@@ -117,6 +128,7 @@ pub mod mk_pass {
                 specials: value.specials,
                 first_is_letter: value.first_is_letter,
                 allow_repeats: value.allow_repeats,
+                hex_letters: value.hex_letters,
             }
         }
     }
@@ -129,6 +141,7 @@ pub mod mk_pass {
                 specials: value.specials,
                 first_is_letter: value.first_is_letter,
                 allow_repeats: value.allow_repeats,
+                hex_letters: value.hex_letters,
             }
         }
     }
@@ -154,4 +167,10 @@ pub mod mk_pass {
 
     #[pymodule_export]
     const UPPERCASE: [char; 26] = ::mk_pass::UPPERCASE;
+
+    #[pymodule_export]
+    const HEX_LOWERCASE: [char; 6] = ::mk_pass::HEX_LOWERCASE;
+
+    #[pymodule_export]
+    const HEX_UPPERCASE: [char; 6] = ::mk_pass::HEX_UPPERCASE;
 }

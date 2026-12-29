@@ -18,6 +18,12 @@ pub const LOWERCASE: [char; 26] = [
     't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
+/// The list of possible uppercase hexadecimal letters used when generating a password.
+pub const HEX_UPPERCASE: [char; 6] = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/// The list of possible lowercase hexadecimal letters used when generating a password.
+pub const HEX_LOWERCASE: [char; 6] = ['a', 'b', 'c', 'd', 'e', 'f'];
+
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash)]
 pub enum CharKind {
     Uppercase,
@@ -27,10 +33,26 @@ pub enum CharKind {
 }
 
 impl CharKind {
-    pub fn into_sample(self) -> &'static [char] {
+    /// Get the sample set of characters for this kind.
+    ///
+    /// If `hex_letters` is true, then the alphabetical kinds are limited to
+    /// the hexadecimal letters ([`HEX_UPPERCASE`] and [`HEX_LOWERCASE`]).
+    pub fn into_sample(self, hex_letters: bool) -> &'static [char] {
         match self {
-            CharKind::Uppercase => &UPPERCASE,
-            CharKind::Lowercase => &LOWERCASE,
+            CharKind::Uppercase => {
+                if hex_letters {
+                    &HEX_UPPERCASE
+                } else {
+                    &UPPERCASE
+                }
+            }
+            CharKind::Lowercase => {
+                if hex_letters {
+                    &HEX_LOWERCASE
+                } else {
+                    &LOWERCASE
+                }
+            }
             CharKind::Decimal => &DECIMAL,
             CharKind::Special => &SPECIAL_CHARACTERS,
         }
